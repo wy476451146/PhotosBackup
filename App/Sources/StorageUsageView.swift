@@ -13,28 +13,28 @@ struct StorageUsageView: View {
 
     var body: some View {
         List {
-            Section("Used by Photos Backup") {
-                storageRow("Pending upload copies", bytes: snapshot?.stagedUploads)
-                storageRow("Backup history and queue", bytes: snapshot?.backupRecords)
-                storageRow("Completed transfer receipts", bytes: snapshot?.transferResults)
+            Section("Photos Backup 已使用") {
+                storageRow("待上传副本", bytes: snapshot?.stagedUploads)
+                storageRow("备份历史记录与队列", bytes: snapshot?.backupRecords)
+                storageRow("已完成的传输回执", bytes: snapshot?.transferResults)
             }
 
             Section("System-managed") {
-                storageRow("Network and web caches", bytes: snapshot?.caches)
+                storageRow("网络与网页缓存", bytes: snapshot?.caches)
             }
 
             Section {
                 Button {
                     prepareExport()
                 } label: {
-                    Label("Export Backup History", systemImage: "square.and.arrow.up")
+                    Label("导出备份历史记录", systemImage: "square.and.arrow.up")
                 }
                 .disabled(!account.status.isUsable)
 
                 Button {
                     showImporter = true
                 } label: {
-                    Label("Import Backup History", systemImage: "square.and.arrow.down")
+                    Label("导入备份历史记录", systemImage: "square.and.arrow.down")
                 }
                 .disabled(!account.status.isUsable)
 
@@ -45,9 +45,9 @@ struct StorageUsageView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } header: {
-                Text("Backup History")
+                Text("备份历史记录")
             } footer: {
-                Text("Exports the list of items already backed up (and Google album links) as a small JSON file with no credentials or photos. Import it after reinstalling or switching signing certificates to avoid re-checking your whole library.")
+                Text("将已备份项目（及 Google 相册链接）的列表导出为一个不含凭据或照片的小型 JSON 文件。重新安装应用或更换签名证书后导入它，即可避免重新检查整个图库。")
             }
 
             Section {
@@ -55,22 +55,22 @@ struct StorageUsageView: View {
                     cleanUp()
                 } label: {
                     HStack {
-                        Label("Clean Up Unused Data", systemImage: "sparkles")
+                        Label("清理未使用的数据", systemImage: "sparkles")
                         Spacer()
                         if isCleaning { ProgressView() }
                     }
                 }
                 .disabled(isCleaning)
             } footer: {
-                Text("Cleanup removes caches, old orphaned transfer receipts, and upload copies that are not owned by the current queue. It keeps pending uploads, your Google account, and the small history used to prevent duplicate backups.")
+                Text("清理会删除缓存、旧的孤立传输回执，以及不属于当前队列的上传副本。它会保留待上传的内容、你的 Google 账号，以及用于防止重复备份的那一小份历史记录。")
             }
 
-            Section("What is retained") {
-                Text("Pending uploads keep a full-size local copy until Google confirms the backup. Large videos are therefore the main source of temporary storage use.")
-                Text("Backup history stores account-scoped PhotoKit identifiers. It is much smaller than the media and prevents every scan from uploading the same photos again.")
+            Section("保留的内容") {
+                Text("在 Google 确认备份完成之前，待上传内容会保留一份完整尺寸的本地副本。因此，大型视频是临时存储占用的主要来源。")
+                Text("备份历史记录保存的是与账号关联的 PhotoKit 标识符。它占用的空间远小于媒体文件本身，并能避免每次扫描时重复上传相同的照片。")
             }
         }
-        .navigationTitle("Storage")
+        .navigationTitle("存储空间")
         .navigationBarTitleDisplayMode(.inline)
         .task { await refresh() }
         .refreshable { await refresh() }
@@ -82,13 +82,13 @@ struct StorageUsageView: View {
         ) { result in
             switch result {
             case .success:
-                historyMessage = "Exported \(queue.completedSourceCount.formatted()) backed-up item records."
+                historyMessage = "已导出 \(queue.completedSourceCount.formatted()) 条已备份项目的记录。"
                 DiagnosticEventLog.shared.record(
                     "storage",
-                    "Exported backup history (\(queue.completedSourceKeys.count) ledger keys)"
+                    "已导出备份历史记录（\(queue.completedSourceKeys.count) 个账本键）"
                 )
             case .failure(let error):
-                historyMessage = "Export failed: \(error.localizedDescription)"
+                historyMessage = "导出失败：\(error.localizedDescription)"
             }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
@@ -122,7 +122,7 @@ struct StorageUsageView: View {
             if let before, let after = snapshot?.total {
                 DiagnosticEventLog.shared.record(
                     "storage",
-                    "Cleaned up unused data; freed \(DiagnosticProcessInfo.bytes(max(0, before - after)))"
+                    "已清理未使用的数据；释放了 \(DiagnosticProcessInfo.bytes(max(0, before - after)))"
                 )
             }
             isCleaning = false
@@ -141,7 +141,7 @@ struct StorageUsageView: View {
             historyMessage = nil
             showExporter = true
         } catch {
-            historyMessage = "Could not prepare export: \(error.localizedDescription)"
+            historyMessage = "无法准备导出：\(error.localizedDescription)"
         }
     }
 
@@ -149,7 +149,7 @@ struct StorageUsageView: View {
         guard let email = account.status.email else { return }
         switch result {
         case .failure(let error):
-            historyMessage = "Could not open that file: \(error.localizedDescription)"
+            historyMessage = "无法打开该文件：\(error.localizedDescription)"
         case .success(let url):
             let accessing = url.startAccessingSecurityScopedResource()
             defer { if accessing { url.stopAccessingSecurityScopedResource() } }
@@ -158,11 +158,11 @@ struct StorageUsageView: View {
                 let archive = try BackupHistoryArchive.decode(data)
                 let importedKeys = queue.importCompletedSourceKeys(archive.completedSourceKeys)
                 let importedAlbums = (try? GoogleAlbumRegistry().merge(archive.googleAlbums, for: email)) ?? 0
-                historyMessage = "Imported \(importedKeys.formatted()) new history record\(importedKeys == 1 ? "" : "s")"
-                    + (importedAlbums > 0 ? " and \(importedAlbums.formatted()) album link\(importedAlbums == 1 ? "" : "s")." : ".")
+                historyMessage = "已导入 \(importedKeys.formatted()) 条新的历史记录"
+                    + (importedAlbums > 0 ? "和 \(importedAlbums.formatted()) 个相册链接。" : "。")
                 Task { await refresh() }
             } catch {
-                historyMessage = "Import failed: \(error.localizedDescription)"
+                historyMessage = "导入失败：\(error.localizedDescription)"
             }
         }
     }

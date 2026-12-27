@@ -739,12 +739,12 @@ final class AutomaticBackupCoordinator: ObservableObject {
         let completed = max(0, queue.completedSourceCount - completedBefore)
         let summary: String
         if Task.isCancelled {
-            summary = "interrupted when the app left the foreground or the selection changed"
+            summary = "app 离开前台或选择变化时中断"
         } else if !albums.canRead {
-            summary = "no photo library access (\(DiagnosticReportBuilder.photoAuthorization()))"
+            summary = "无相册访问权限（\(DiagnosticReportBuilder.photoAuthorization())）"
         } else {
-            summary = "backed up \(completed); \(queue.failedCount) failed; \(queue.activeCount) unfinished"
-                + (queue.pauseReason.map { "; paused: \($0)" } ?? "")
+            summary = "已备份 \(completed) 个；\(queue.failedCount) 个失败；\(queue.activeCount) 个未完成"
+                + (queue.pauseReason.map { "；已暂停：\($0)" } ?? "")
         }
         AutomaticBackupRunHistory.finished(
             run,
@@ -791,7 +791,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
             || queue.dailyLimitPauseReason != nil || queue.systemPauseReason != nil
     }
 
-    /// The result of a manual "Back Up Now" or "Re-check Backups", so the UI can
+    /// The result of a manual "立即备份" or "重新检查备份", so the UI can
     /// say what happened instead of leaving a button that appears to do nothing.
     enum ManualRunOutcome: Equatable {
         case noLibraryAccess
@@ -802,7 +802,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
         case reuploading(count: Int)
     }
 
-    /// "Back Up Now". Queues the entire selection, so the count reported back is
+    /// "立即备份". Queues the entire selection, so the count reported back is
     /// everything this run will attempt rather than the size of a first page.
     func backUpSelectedAlbumsNow() async -> ManualRunOutcome {
         guard !preferences.selectedAlbumIDs.isEmpty else { return noteManual(.manual, .noAlbumsSelected) }
@@ -824,7 +824,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
         return .started(count: total)
     }
 
-    /// "Re-check Backups". Forgets remembered completions for the selection and
+    /// "重新检查备份". Forgets remembered completions for the selection and
     /// re-enqueues it; the worker's hash lookup settles anything still in the
     /// cloud without re-uploading it.
     func reverifySelectedAlbums() async -> ManualRunOutcome {
@@ -849,7 +849,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
         return .rechecking(count: total)
     }
 
-    /// "Re-upload Selected Albums". Uploads the selection again even where
+    /// "重新上传所选相册". Uploads the selection again even where
     /// Google already holds the files, so existing backups are committed under
     /// the storage settings in force now.
     func reuploadSelectedAlbums() async -> ManualRunOutcome {
@@ -1221,9 +1221,9 @@ final class AutomaticBackupCoordinator: ObservableObject {
                                          waitsForUploads: Bool = true,
                                          handoffOnly: Bool = false) async -> BackgroundRunReport {
         await photos.start()
-        if Task.isCancelled { return finish(.init(success: false, summary: "iOS ended the window")) }
+        if Task.isCancelled { return finish(.init(success: false, summary: "iOS 结束了窗口")) }
         _ = await network.waitForInitialStatus()
-        if Task.isCancelled { return finish(.init(success: false, summary: "iOS ended the window")) }
+        if Task.isCancelled { return finish(.init(success: false, summary: "iOS 结束了窗口")) }
         applyNetworkPolicy()
         applyPowerPolicy()
         applyDailyLimitPolicy()
@@ -1248,7 +1248,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
         )
         guard powerDecision.allowsUploads else {
             return finish(.init(success: true,
-                                summary: powerDecision.pauseReason ?? "Paused by battery settings"))
+                                summary: powerDecision.pauseReason ?? "因电池设置暂停"))
         }
         let dailyDecision = DailyUploadBudget.decision(
             limitBytes: preferences.dailyUploadLimitBytes,
@@ -1256,11 +1256,11 @@ final class AutomaticBackupCoordinator: ObservableObject {
         )
         guard dailyDecision.allowsUploads else {
             return finish(.init(success: true,
-                                summary: dailyDecision.pauseReason ?? "Daily upload limit reached"))
+                                summary: dailyDecision.pauseReason ?? "已达每日上传上限"))
         }
 
         await albums.refresh()
-        if Task.isCancelled { return finish(.init(success: false, summary: "iOS ended the window")) }
+        if Task.isCancelled { return finish(.init(success: false, summary: "iOS 结束了窗口")) }
         guard albums.canRead else {
             return finish(.init(success: false,
                                 summary: "No photo library access (\(DiagnosticReportBuilder.photoAuthorization()))"))
@@ -1275,7 +1275,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
                                              accountIdentifier: account.status.email,
                                              mediaFilter: preferences.mediaFilter,
                                              cutoffDate: preferences.backupCutoffDate)
-        if Task.isCancelled { return finish(.init(success: false, summary: "iOS ended the window")) }
+        if Task.isCancelled { return finish(.init(success: false, summary: "iOS 结束了窗口")) }
         // An edited asset already has a completion recorded against its
         // identifier, so the dedup below would drop it. Release those first;
         // the worker's hash lookup still short-circuits anything whose bytes
@@ -1302,30 +1302,30 @@ final class AutomaticBackupCoordinator: ObservableObject {
         let uploaded = max(0, queue.completedSourceCount - backedUpBefore)
         let newFailures = queue.failedCount - failuresBefore
         var parts: [String] = []
-        if released > 0 { parts.append("retried \(released) earlier failure\(released == 1 ? "" : "s")") }
-        parts.append("enqueued \(outcome.accepted.count)")
-        if waitsForUploads { parts.append("backed up \(uploaded)") }
+        if released > 0 { parts.append("重试了之前失败的 \(released) 个") }
+        parts.append("已排队 \(outcome.accepted.count) 个")
+        if waitsForUploads { parts.append("已备份 \(uploaded) 个") }
         // Report the standing failure count, not just this run's delta: a queue
         // that is entirely stuck reads as "nothing happened" otherwise.
         if queue.failedCount > 0 {
             parts.append(newFailures > 0
-                ? "\(queue.failedCount) failed (\(newFailures) new)"
-                : "\(queue.failedCount) still failing")
+                ? "\(queue.failedCount) 个失败（新增 \(newFailures) 个）"
+                : "\(queue.failedCount) 个仍在失败")
         }
         if queue.deferredForICloudCount > 0 {
-            parts.append("\(queue.deferredForICloudCount) waiting on iCloud")
+            parts.append("\(queue.deferredForICloudCount) 个在等 iCloud 下载")
         }
-        if outcome.reachedLimit { parts.append("more to scan next window") }
+        if outcome.reachedLimit { parts.append("下个窗口继续扫描") }
         // Say why zero, rather than leaving the reader to guess.
         if outcome.accepted.isEmpty, uploaded == 0, queue.failedCount == 0 {
             parts.append(scan.sources.isEmpty
-                ? "no library changes since the last scan"
-                : "everything in the selection is already backed up")
+                ? "自上次扫描后相册无变化"
+                : "所选内容都已备份")
         }
-        if !waitsForUploads, !queue.isIdle { parts.append("uploads continue in the app") }
+        if !waitsForUploads, !queue.isIdle { parts.append("上传在 app 内继续") }
 
         if let halt = queue.haltReason {
-            return finish(.init(success: false, summary: "Stopped: \(halt)"))
+            return finish(.init(success: false, summary: "已停止：\(halt)"))
         }
         if !settled {
             // Expiration, the deadline or a policy pause ends the wait, but the
@@ -1333,10 +1333,10 @@ final class AutomaticBackupCoordinator: ObservableObject {
             // success unless the credential halted or new failures appeared,
             // otherwise iOS backs off a window that did everything it could.
             let outOfTime = settlementDeadline.map { Date() >= $0 } == true
-            let reason = queue.pauseReason ?? (outOfTime ? "time ran out" : "iOS ended the window")
+            let reason = queue.pauseReason ?? (outOfTime ? "时间用完了" : "iOS 结束了窗口")
             let handedOff = queue.runningBackgroundTransferCount
-            parts.append("deferred — \(reason)")
-            if handedOff > 0 { parts.append("\(handedOff) still transferring in iOS") }
+            parts.append("已延期——\(reason)")
+            if handedOff > 0 { parts.append("\(handedOff) 个仍在 iOS 后台传输") }
             return finish(.init(success: newFailures == 0, summary: parts.joined(separator: " · ")))
         }
         return finish(.init(success: newFailures == 0, summary: parts.joined(separator: " · ")))
@@ -1358,7 +1358,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
             )
             return BackgroundRunReport(
                 success: true,
-                summary: "A background backup is already running and will include new photos."
+                summary: "后台备份已在运行，会包含新照片。"
             )
         }
         let appActive = UIApplication.shared.applicationState == .active
@@ -1444,7 +1444,7 @@ final class AutomaticBackupCoordinator: ObservableObject {
             // cannot start fresh exports, and pause network so nothing pumps
             // before the real policy is applied below.
             queue.noteBackgroundTransferCompletionsPending()
-            queue.setNetworkAccess(allowed: false, pauseReason: "Restoring background transfers")
+            queue.setNetworkAccess(allowed: false, pauseReason: "正在恢复后台传输")
         }
         await photos.start()
         let completedBefore = queue.completedSourceCount

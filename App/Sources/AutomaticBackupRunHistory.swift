@@ -1,18 +1,18 @@
 import Foundation
 
 enum AutomaticBackupRunSource: String, Codable, Sendable {
-    case foreground = "App open"
-    case manual = "Back Up Now"
-    case recheck = "Re-check Backups"
-    case reupload = "Re-upload Selected Albums"
-    case backgroundProcessing = "iOS background processing"
-    case backgroundRefresh = "iOS background refresh"
-    case locationWake = "Location change wake"
-    case shortcut = "Shortcuts automation"
-    case backgroundTransfer = "Background transfer completion"
-    case continued = "Continued in background"
-    case keepAlive = "Kept running in background"
-    case debugSimulation = "Debug simulation"
+    case foreground = "打开 App"
+    case manual = "立即备份"
+    case recheck = "重新检查备份"
+    case reupload = "重新上传所选相册"
+    case backgroundProcessing = "iOS 后台处理"
+    case backgroundRefresh = "iOS 后台刷新"
+    case locationWake = "位置变化唤醒"
+    case shortcut = "快捷指令自动化"
+    case backgroundTransfer = "后台传输完成"
+    case continued = "在后台继续"
+    case keepAlive = "保持后台运行"
+    case debugSimulation = "调试模拟"
 
     /// Runs the user started by opening the app or tapping a button. They are
     /// the most frequent and say the least about background behaviour, so they

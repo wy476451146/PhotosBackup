@@ -12,10 +12,10 @@ enum BackupShortcutBridge {
         guard let coordinator else {
             DiagnosticEventLog.shared.record(
                 "shortcut",
-                "Back Up Photos ran before the app finished starting, so nothing was done",
+                "“备份照片”在 App 尚未完成启动时运行，因此没有执行任何操作",
                 level: .warning
             )
-            return "Open Photos Backup once, then run this shortcut again."
+            return "先打开一次 Photos Backup，再运行这个快捷指令。"
         }
         let summary = await coordinator.performShortcutBackup().summary
         return summary.prefix(1).uppercased() + summary.dropFirst()
@@ -29,9 +29,9 @@ enum BackupShortcutBridge {
 /// are all readable after the first unlock since restart.
 @available(iOS 16.0, *)
 struct BackUpPhotosIntent: AppIntent {
-    static let title: LocalizedStringResource = "Back Up Photos"
+    static let title: LocalizedStringResource = "备份照片"
     static let description = IntentDescription(
-        "Finds new photos and videos in the albums chosen in Photos Backup and starts uploading them to Google Photos. Uploads continue in the background after the action ends."
+        "查找 Photos Backup 中所选相册里的新照片和视频，并开始将其上传到 Google Photos。操作结束后，上传会在后台继续。"
     )
     static let openAppWhenRun = false
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -48,10 +48,10 @@ struct PhotosBackupAppShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: BackUpPhotosIntent(),
             phrases: [
-                "Back up my photos with \(.applicationName)",
-                "Start \(.applicationName) backup"
+                "使用 \(.applicationName) 备份我的照片",
+                "开始 \(.applicationName) 备份"
             ],
-            shortTitle: "Back Up Photos",
+            shortTitle: "备份照片",
             systemImageName: "photo.badge.arrow.down"
         )
     }

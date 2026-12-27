@@ -26,7 +26,7 @@ struct DashboardView: View {
         albums.eligibleCounts[album.id] ?? album.count
     }
 
-    /// Unique-item estimate for the selection. "All Photos" spans the whole
+    /// Unique-item estimate for the selection. "所有照片" spans the whole
     /// image/video library, so when it is selected every other album is a
     /// subset of it — summing per-album counts would count most assets twice.
     private var selectedItemCount: Int {
@@ -61,12 +61,12 @@ struct DashboardView: View {
                 importFolder(result)
             }
             .confirmationDialog(
-                "Stop all backups?",
+                "要停止所有备份吗？",
                 isPresented: $showingStopBackupConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Stop Backup", role: .destructive) { stopBackup() }
-                Button("Keep Backing Up", role: .cancel) {}
+                Button("停止备份", role: .destructive) { stopBackup() }
+                Button("继续备份", role: .cancel) {}
             } message: {
                 Text(stopBackupMessage)
             }
@@ -99,21 +99,21 @@ struct DashboardView: View {
     @ViewBuilder private var accountBanner: some View {
         switch account.status {
         case .loading:
-            banner(color: .blue, symbol: "hourglass", title: "Checking your account", message: "Just a moment…")
+            banner(color: .blue, symbol: "hourglass", title: "正在检查你的账户", message: "请稍候…")
         case .disconnected:
             Button(action: onConnect) {
-                banner(color: .orange, symbol: "person.crop.circle.badge.exclamationmark", title: "Connect Google Photos", message: "Sign in to start protecting your library", showsChevron: true)
+                banner(color: .orange, symbol: "person.crop.circle.badge.exclamationmark", title: "连接 Google Photos", message: "登录以开始保护你的图库", showsChevron: true)
             }
             .buttonStyle(.plain)
         case .connected:
             if let warning = account.persistenceWarning {
-                banner(color: .orange, symbol: "key.slash", title: "Not saved to Keychain", message: warning, showsChevron: false)
+                banner(color: .orange, symbol: "key.slash", title: "未保存到钥匙串", message: warning, showsChevron: false)
             } else if let reason = queue.pauseReason {
-                banner(color: .orange, symbol: "pause.circle.fill", title: "Backup paused", message: reason, showsChevron: false)
+                banner(color: .orange, symbol: "pause.circle.fill", title: "备份已暂停", message: reason, showsChevron: false)
             }
         case .rejected(_, let reason):
             Button(action: onConnect) {
-                banner(color: .red, symbol: "exclamationmark.arrow.circlepath", title: "Sign in again", message: reason, showsChevron: true)
+                banner(color: .red, symbol: "exclamationmark.arrow.circlepath", title: "重新登录", message: reason, showsChevron: true)
             }
             .buttonStyle(.plain)
         }
@@ -143,11 +143,11 @@ struct DashboardView: View {
             Divider()
 
             HStack {
-                metric(value: queue.completedSourceCount.formatted(), label: "Backed up")
+                metric(value: queue.completedSourceCount.formatted(), label: "已备份")
                 Divider().frame(height: 38)
-                metric(value: selectedAlbums.count.formatted(), label: "Albums")
+                metric(value: selectedAlbums.count.formatted(), label: "相册")
                 Divider().frame(height: 38)
-                metric(value: queue.activeCount.formatted(), label: "In queue")
+                metric(value: queue.activeCount.formatted(), label: "排队中")
             }
 
             if !queue.isIdle || queue.isUserPaused {
@@ -156,7 +156,7 @@ struct DashboardView: View {
                         Button {
                             queue.resumeUserPausedUploads()
                         } label: {
-                            Label("Resume", systemImage: "play.circle")
+                            Label("继续", systemImage: "play.circle")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                         }
@@ -167,20 +167,20 @@ struct DashboardView: View {
                         Button {
                             queue.pauseAfterCurrentUploads()
                         } label: {
-                            Label("Pause", systemImage: "pause.circle")
+                            Label("暂停", systemImage: "pause.circle")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .tint(BackupTheme.blue)
-                        .accessibilityHint("Lets uploads in progress finish, then holds the remaining queue")
+                        .accessibilityHint("让正在进行的上传完成，然后暂停其余队列")
                     }
 
                     if !queue.isIdle {
                         Button(role: .destructive) {
                             showingStopBackupConfirmation = true
                         } label: {
-                            Label("Stop", systemImage: "stop.circle")
+                            Label("停止", systemImage: "stop.circle")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                         }
@@ -212,7 +212,7 @@ struct DashboardView: View {
             && !isStartingManualRun && !queue.isUserPaused
         return Button(action: backUpSelectedAlbums) {
             quickActionLabel(symbol: "arrow.up.circle.fill",
-                             title: isStartingManualRun ? "Checking…" : "Back Up Now",
+                             title: isStartingManualRun ? "Checking…" : "立即备份",
                              detail: backUpActionDetail,
                              isEnabled: enabled)
         }
@@ -220,11 +220,11 @@ struct DashboardView: View {
     }
 
     private var backUpActionDetail: String {
-        if selectedAlbums.isEmpty { return "Choose albums first" }
-        if queue.isUserPaused { return "Backup is paused" }
+        if selectedAlbums.isEmpty { return "请先选择相册" }
+        if queue.isUserPaused { return "备份已暂停" }
         let backedUp = selectedBackedUpCount
-        guard selectedItemCount > 0 else { return "\(selectedItemCount.formatted()) items" }
-        return "\(backedUp.formatted()) of \(selectedItemCount.formatted()) backed up"
+        guard selectedItemCount > 0 else { return "\(selectedItemCount.formatted()) 个项目" }
+        return "已备份 \(selectedItemCount.formatted()) 个中的 \(backedUp.formatted()) 个"
     }
 
     /// Backed-up total for the selection, using the same "All Photos contains
@@ -239,7 +239,7 @@ struct DashboardView: View {
     private var photoPickerAction: some View {
         let enabled = account.status.isUsable
         return Button { showPicker = true } label: {
-            quickActionLabel(symbol: "photo.badge.plus", title: "Pick Photos", detail: "Manual backup", isEnabled: enabled)
+            quickActionLabel(symbol: "photo.badge.plus", title: "选择照片", detail: "手动备份", isEnabled: enabled)
         }
         .disabled(!enabled)
     }
@@ -248,8 +248,8 @@ struct DashboardView: View {
         let enabled = account.status.isUsable && !isScanningFolder
         return Button { showFolderPicker = true } label: {
             quickActionLabel(symbol: "folder.badge.plus",
-                             title: isScanningFolder ? "Scanning…" : "Pick Folder",
-                             detail: "From Files or iCloud Drive", isEnabled: enabled)
+                             title: isScanningFolder ? "Scanning…" : "选择文件夹",
+                             detail: "来自“文件”或 iCloud 云盘", isEnabled: enabled)
         }
         .disabled(!enabled)
     }
@@ -261,7 +261,7 @@ struct DashboardView: View {
     private func importFolder(_ result: Result<URL, Error>) {
         guard case .success(let folderURL) = result else {
             if case .failure(let error) = result {
-                manualRunMessage = "Could not open that folder: \(error.localizedDescription)"
+                manualRunMessage = "无法打开该文件夹：\(error.localizedDescription)"
             }
             return
         }
@@ -283,15 +283,15 @@ struct DashboardView: View {
                 if queued > 0 { automaticBackup.refreshBackgroundContinuation() }
                 // Counts only: folder and file names stay out of the log.
                 DiagnosticEventLog.shared.record(
-                    "queue", "Scanned a picked folder: \(sources.count) matching items, \(queued) newly queued")
+                    "queue", "已扫描所选文件夹：\(sources.count) 个符合条件的项目，\(queued) 个新加入队列")
                 let name = folderURL.lastPathComponent
                 manualRunMessage = sources.isEmpty
-                    ? "No matching photos or videos found in “\(name)”."
+                    ? "在“\(name)”中未找到符合条件的照片或视频。"
                     : queued == 0
-                        ? "Everything matching in “\(name)” is already backed up or queued."
-                        : "Checking and backing up \(queued.formatted()) items from “\(name)”. Watch progress in Activity."
+                        ? "“\(name)”中所有符合条件的内容都已备份或已加入队列。"
+                        : "正在检查并备份“\(name)”中的 \(queued.formatted()) 个项目。可在“活动”中查看进度。"
             } catch {
-                manualRunMessage = "Could not read that folder: \(error.localizedDescription)"
+                manualRunMessage = "无法读取该文件夹：\(error.localizedDescription)"
             }
         }
     }
@@ -299,10 +299,10 @@ struct DashboardView: View {
     private var folderSummary: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Selected Albums").font(.headline)
+                Text("所选相册").font(.headline)
                 Spacer()
                 if preferences.automaticBackup {
-                    StatusPill(text: "Automatic", symbol: "arrow.triangle.2.circlepath", color: .green)
+                    StatusPill(text: "自动", symbol: "arrow.triangle.2.circlepath", color: .green)
                 }
             }
             if let manualRunMessage {
@@ -312,7 +312,7 @@ struct DashboardView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if selectedAlbums.isEmpty {
-                Text("No albums selected yet. Choose albums from the Albums tab.")
+                Text("尚未选择相册。请从“相册”标签页中选择相册。")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 ForEach(Array(selectedAlbums.prefix(4).enumerated()), id: \.element.id) { index, album in
@@ -331,7 +331,7 @@ struct DashboardView: View {
                     }
                 }
                 if selectedAlbums.count > 4 {
-                    Text("+ \(selectedAlbums.count - 4) more albums")
+                    Text("+ 另外 \(selectedAlbums.count - 4) 个相册")
                         .font(.footnote.weight(.semibold)).foregroundStyle(BackupTheme.blue)
                 }
             }
@@ -342,7 +342,7 @@ struct DashboardView: View {
 
     private var recentActivity: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Recent Activity").font(.headline)
+            Text("最近活动").font(.headline)
             ForEach(Array(queue.items.suffix(3).reversed())) { item in
                 HStack(spacing: 12) {
                     FeatureIcon(symbol: symbol(item.state), color: tint(item.state), size: 40)
@@ -369,8 +369,8 @@ struct DashboardView: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(account.status.isUsable ? "Account connected" : "Account not connected")
-        .accessibilityHint("Opens account settings")
+        .accessibilityLabel(account.status.isUsable ? "账户已连接" : "账户未连接")
+        .accessibilityHint("打开账户设置")
     }
 
     private func banner(color: Color, symbol: String, title: String, message: String, showsChevron: Bool = false) -> some View {
@@ -407,21 +407,21 @@ struct DashboardView: View {
     }
 
     private var heroTitle: String {
-        if !account.status.isUsable { return "Connect to back up" }
-        if queue.pauseReason != nil { return "Backup paused" }
-        if !queue.isIdle { return "Backing up…" }
-        if queue.failedCount > 0 { return "Backup needs attention" }
-        if queue.completedSourceCount == 0 { return "Ready to back up" }
-        return "Backup complete"
+        if !account.status.isUsable { return "连接后开始备份" }
+        if queue.pauseReason != nil { return "备份已暂停" }
+        if !queue.isIdle { return "正在备份…" }
+        if queue.failedCount > 0 { return "备份需要注意" }
+        if queue.completedSourceCount == 0 { return "已准备好备份" }
+        return "备份完成"
     }
 
     private var heroSubtitle: String {
-        if !account.status.isUsable { return "Connect an account to get started" }
+        if !account.status.isUsable { return "连接账户以开始使用" }
         if let reason = queue.pauseReason { return reason }
-        if !queue.isIdle { return "\(queue.activeCount) items remaining" }
-        if queue.failedCount > 0 { return "\(queue.failedCount) items failed — open Activity to retry" }
-        if selectedAlbums.isEmpty { return "Choose albums to protect" }
-        return "Your selected albums are up to date"
+        if !queue.isIdle { return "还剩 \(queue.activeCount) 个项目" }
+        if queue.failedCount > 0 { return "\(queue.failedCount) 个项目失败 — 打开“活动”重试" }
+        if selectedAlbums.isEmpty { return "选择要保护的相册" }
+        return "你所选的相册已是最新状态"
     }
 
     private var heroProgress: Double {
@@ -445,12 +445,12 @@ struct DashboardView: View {
     private func progressLabel(for album: PhotoAlbum) -> String {
         let total = eligibleCount(for: album)
         guard let backedUp = albums.backedUpCounts[album.id] else {
-            return "\(total.formatted()) items"
+            return "\(total.formatted()) 个项目"
         }
         if total == 0, preferences.hasActiveScanFilter {
-            return "0 matching items"
+            return "0 个匹配项目"
         }
-        return "\(backedUp.formatted()) of \(total.formatted()) backed up"
+        return "已备份 \(total.formatted()) 个中的 \(backedUp.formatted()) 个"
     }
 
     private func refreshBackedUpCounts() {
@@ -473,20 +473,20 @@ struct DashboardView: View {
 
     static func message(for outcome: AutomaticBackupCoordinator.ManualRunOutcome) -> String {
         switch outcome {
-        case .noLibraryAccess: return "Allow photo access in Settings to back up your albums."
-        case .noAlbumsSelected: return "Choose albums in the Albums tab first."
-        case .nothingToDo: return "Everything in your selected albums is already backed up."
-        case .started(let count): return "Checking and backing up \(count.formatted()) items. Watch progress in Activity."
-        case .rechecking(let count): return "Re-checking \(count.formatted()) items against Google Photos."
-        case .reuploading(let count): return "Uploading \(count.formatted()) items again. Watch progress in Activity."
+        case .noLibraryAccess: return "请在“设置”中允许访问照片，以便备份你的相册。"
+        case .noAlbumsSelected: return "请先在“相册”标签页中选择相册。"
+        case .nothingToDo: return "所选相册中的所有内容都已备份。"
+        case .started(let count): return "正在检查并备份 \(count.formatted()) 个项目。可在“活动”中查看进度。"
+        case .rechecking(let count): return "正在与 Google Photos 对照，重新检查 \(count.formatted()) 个项目。"
+        case .reuploading(let count): return "正在重新上传 \(count.formatted()) 个项目。可在“活动”中查看进度。"
         }
     }
 
     private var stopBackupMessage: String {
         if preferences.automaticBackup {
-            return "Uploads in progress will be cancelled, the queue will be cleared, and Automatic Backup will be turned off. Photos already backed up are not affected."
+            return "正在进行的上传将被取消，队列将被清空，自动备份也将被关闭。已备份的照片不受影响。"
         }
-        return "Uploads in progress will be cancelled and the queue will be cleared. Photos already backed up are not affected."
+        return "正在进行的上传将被取消，队列将被清空。已备份的照片不受影响。"
     }
 
     private func stopBackup() {

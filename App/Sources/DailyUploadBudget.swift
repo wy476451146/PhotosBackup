@@ -29,7 +29,7 @@ enum DailyUploadBudget {
     }
 
     static func label(for limitBytes: Int64) -> String {
-        limitBytes <= 0 ? "Off" : formatBytes(limitBytes)
+        limitBytes <= 0 ? "关闭" : formatBytes(limitBytes)
     }
 
     /// Local calendar day identifier (`yyyy-MM-dd`) for resetting the daily counter.
@@ -42,7 +42,7 @@ enum DailyUploadBudget {
         guard limitBytes > 0, usedTodayBytes >= limitBytes else { return .allowed }
         return DailyUploadBudgetDecision(
             allowsUploads: false,
-            pauseReason: "Daily upload limit reached (\(formatBytes(limitBytes))). Resumes tomorrow."
+            pauseReason: "已达每日上传上限（\(formatBytes(limitBytes))），明天恢复。"
         )
     }
 }

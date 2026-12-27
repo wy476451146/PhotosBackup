@@ -28,19 +28,19 @@ struct SettingsView: View {
                 supportSection
                 aboutSection
             }
-            .navigationTitle("Settings")
-            .confirmationDialog("Disconnect Google Photos?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                Button("Disconnect", role: .destructive) { Task { await account.disconnect() } }
-                Button("Cancel", role: .cancel) {}
+            .navigationTitle("设置")
+            .confirmationDialog("要断开与 Google Photos 的连接吗？", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                Button("断开连接", role: .destructive) { Task { await account.disconnect() } }
+                Button("取消", role: .cancel) {}
             } message: {
-                Text("New backups will stop until you connect again. Photos already backed up are not affected.")
+                Text("在你重新连接之前，新的备份将停止。已备份的照片不受影响。")
             }
         }
         .navigationViewStyle(.stack)
     }
 
     private var accountSection: some View {
-        Section("Google Photos Account") {
+        Section("Google Photos 账户") {
             HStack(alignment: .top, spacing: 12) {
                 FeatureIcon(symbol: "person.crop.circle.fill", size: 44)
                 VStack(alignment: .leading, spacing: 3) {
@@ -59,7 +59,7 @@ struct SettingsView: View {
                 Image(systemName: account.status.isUsable ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                     .font(.title2)
                     .foregroundStyle(account.status.isUsable ? Color.green : Color.orange)
-                    .accessibilityLabel(account.status.isUsable ? "Connected" : "Action needed")
+                    .accessibilityLabel(account.status.isUsable ? "已连接" : "需要处理")
             }
             .padding(.vertical, 4)
 
@@ -74,12 +74,12 @@ struct SettingsView: View {
                     }
                 } label: {
                     HStack {
-                        Text(account.verifying ? "Checking Connection…" : "Check Connection")
+                        Text(account.verifying ? "正在检查连接…" : "检查连接")
                         Spacer()
                         if account.verifying {
                             ProgressView()
                         } else if connectionCheckResult == .succeeded {
-                            Label("Verified", systemImage: "checkmark.circle.fill")
+                            Label("已验证", systemImage: "checkmark.circle.fill")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.green)
                                 .transition(.scale.combined(with: .opacity))
@@ -87,9 +87,9 @@ struct SettingsView: View {
                     }
                 }
                     .disabled(account.verifying)
-                Button("Disconnect Account", role: .destructive) { confirmDisconnect = true }
+                Button("断开账户连接", role: .destructive) { confirmDisconnect = true }
             } else {
-                Button("Connect Account") { showTutorial() }
+                Button("连接账户") { showTutorial() }
             }
 
             if case .failed(let reason) = connectionCheckResult, account.status.isUsable {
@@ -101,10 +101,10 @@ struct SettingsView: View {
 
             if account.status.isUsable, let warning = account.persistenceWarning {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Not saved to Keychain", systemImage: "key.slash")
+                    Label("未保存到钥匙串", systemImage: "key.slash")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.orange)
-                    Text(warning + " The account works for this session but may need to be connected again after relaunch.")
+                    Text(warning + " 该账户在本次使用期间可用，但重新启动应用后可能需要再次连接。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -119,18 +119,18 @@ struct SettingsView: View {
 
     private var backupSection: some View {
         Section {
-            Toggle("Automatic Backup", isOn: $preferences.automaticBackup)
-            Picker("Media Types", selection: $preferences.mediaFilter) {
+            Toggle("自动备份", isOn: $preferences.automaticBackup)
+            Picker("媒体类型", selection: $preferences.mediaFilter) {
                 ForEach(BackupMediaFilter.allCases) { option in Text(option.title).tag(option) }
             }
-            Toggle("Only Back Up After Date", isOn: $preferences.backupFromDateEnabled)
+            Toggle("仅备份此日期之后的内容", isOn: $preferences.backupFromDateEnabled)
             if preferences.backupFromDateEnabled {
-                DatePicker("Start Date", selection: $preferences.backupFromDate, displayedComponents: [.date, .hourAndMinute])
-                Button("Set to Now") {
+                DatePicker("开始日期", selection: $preferences.backupFromDate, displayedComponents: [.date, .hourAndMinute])
+                Button("设为现在") {
                     preferences.backupFromDate = Date()
                 }
             }
-            Picker("Use Connection", selection: $preferences.connection) {
+            Picker("使用的连接", selection: $preferences.connection) {
                 ForEach(BackupConnection.allCases) { option in Text(option.title).tag(option) }
             }
             if let reason = queue.networkPauseReason {
@@ -138,11 +138,11 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
-            Toggle("Only While Charging", isOn: $preferences.onlyWhileCharging)
+            Toggle("仅在充电时", isOn: $preferences.onlyWhileCharging)
             if !preferences.onlyWhileCharging {
-                Picker("Minimum Battery", selection: $preferences.minimumBatteryPercent) {
+                Picker("最低电量", selection: $preferences.minimumBatteryPercent) {
                     ForEach(PowerPolicy.minimumBatteryChoices, id: \.self) { level in
-                        Text(level == 0 ? "Off" : "\(level)%").tag(level)
+                        Text(level == 0 ? "关闭" : "\(level)%").tag(level)
                     }
                 }
             }
@@ -151,13 +151,13 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
-            Picker("Daily Upload Limit", selection: $preferences.dailyUploadLimitBytes) {
+            Picker("每日上传上限", selection: $preferences.dailyUploadLimitBytes) {
                 ForEach(DailyUploadBudget.limitChoices, id: \.self) { limit in
                     Text(DailyUploadBudget.label(for: limit)).tag(limit)
                 }
             }
             if preferences.dailyUploadLimitBytes > 0 {
-                Text("Uploaded today: \(DailyUploadBudget.formatBytes(dailyBudget.usedTodayBytes)) of \(DailyUploadBudget.formatBytes(preferences.dailyUploadLimitBytes))")
+                Text("今日已上传：\(DailyUploadBudget.formatBytes(dailyBudget.usedTodayBytes)) / \(DailyUploadBudget.formatBytes(preferences.dailyUploadLimitBytes))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -166,20 +166,20 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
-            Picker("Simultaneous Uploads", selection: $preferences.concurrentUploads) {
+            Picker("同时上传数量", selection: $preferences.concurrentUploads) {
                 ForEach(Array(UploadQueue.concurrencyRange), id: \.self) { count in
                     Text(count.formatted()).tag(count)
                 }
             }
-            Toggle("Storage Saver", isOn: $preferences.storageSaver)
-            Toggle("Count Against Storage Quota", isOn: $preferences.useQuota)
-            Toggle("Back Up Live Photo Motion", isOn: $preferences.backUpLivePhotoMotion)
-            Toggle("Back Up Edited Photo Originals", isOn: $preferences.backUpEditedPhotoOriginals)
-            Toggle("Add to Matching Albums", isOn: $preferences.albumsFromLibrary)
+            Toggle("存储空间节省程序", isOn: $preferences.storageSaver)
+            Toggle("计入存储配额", isOn: $preferences.useQuota)
+            Toggle("备份实况照片的动态部分", isOn: $preferences.backUpLivePhotoMotion)
+            Toggle("备份已编辑照片的原图", isOn: $preferences.backUpEditedPhotoOriginals)
+            Toggle("添加到对应相册", isOn: $preferences.albumsFromLibrary)
         } header: {
-            Text("Backup")
+            Text("备份")
         } footer: {
-            Text("Media Types and Only Back Up After Date filter selected albums and picked folders without changing what is already backed up. Daily Upload Limit counts bytes actually uploaded each day (items already in Google Photos don't count) and resumes automatically tomorrow.\n\nMore simultaneous uploads finish a large backup sooner. Each one stages a full-size copy on the device while it runs, so high values use more storage, battery and data at once — 2 suits most phones. Lowering it lets uploads already running finish first.\n\nStorage Saver asks Google Photos to reduce file size. With Count Against Storage Quota off, uploads identify as an older Pixel phone so they don't use your Google storage; the Google Photos app may then label them “Storage saver” even though the original file was kept. The file size, or Google Photos on the web, shows the real quality.\n\nBack Up Live Photo Motion attaches each Live Photo's motion to its photo, so it plays as a Live Photo in Google Photos and the Google Photos app's Free up space can remove it from this iPhone. It uploads the short video too, a few MB per Live Photo, and uses storage the same way the photo does. Live Photos backed up earlier get their motion added in the background.\n\nBack Up Edited Photo Originals also uploads the unedited original beside the edited version of photos you edited in Photos. Turning this on queues unedited originals for edited photos already backed up.\n\nAdd to Matching Albums puts each new upload into a Google Photos album with the same name as each of your albums holding it, or for a file from a picked folder, the folder holding it, creating the album the first time. Photos backed up before it was turned on are not moved.")
+            Text("媒体类型和“仅备份此日期之后的内容”会筛选所选相册和所选文件夹，但不会改变已备份的内容。每日上传上限按每天实际上传的字节数计算（已存在于 Google Photos 中的项目不计入），并会在明天自动恢复。\n\n同时上传的数量越多，大型备份完成得越快。每个上传在运行期间都会在设备上暂存一份完整大小的副本，因此数值越高，同时占用的存储空间、电量和流量就越多 — 2 适合大多数手机。调低该数值时，已在运行的上传会先完成。\n\n存储空间节省程序会要求 Google Photos 减小文件大小。关闭“计入存储配额”后，上传时会标识为较旧的 Pixel 手机，因此不会占用你的 Google 存储空间；Google Photos 应用随后可能会将其标记为“存储空间节省程序”，即使保留的是原始文件。文件大小，或网页版 Google Photos，会显示真实画质。\n\n备份实况照片的动态部分会将每张实况照片的动态部分附加到其照片上，使其在 Google Photos 中以实况照片形式播放，并且 Google Photos 应用的“释放空间”功能可以将其从这台 iPhone 上移除。它也会上传这段短视频，每张实况照片几 MB，占用存储空间的方式与照片相同。之前已备份的实况照片会在后台补上其动态部分。\n\n备份已编辑照片的原图还会将你在“照片”中编辑过的照片的未编辑原图上传到编辑版本旁。开启此选项后，已备份的已编辑照片的未编辑原图会加入队列。\n\n添加到对应相册会将每个新上传的项目放入一个 Google Photos 相册，该相册与包含它的你的每个相册同名；对于来自所选文件夹的文件，则与包含它的文件夹同名，并在首次需要时创建该相册。在开启此选项之前已备份的照片不会被移动。")
         }
     }
 
@@ -189,20 +189,20 @@ struct SettingsView: View {
                 runVerification()
             } label: {
                 HStack {
-                    Text(isVerifying ? "Re-checking…" : "Re-check Backups")
+                    Text(isVerifying ? "Re-checking…" : "重新检查备份")
                     Spacer()
                     if isVerifying { ProgressView() }
                 }
             }
             .disabled(!canVerify)
-            Button("Re-upload Selected Albums") { confirmReupload = true }
+            Button("重新上传所选相册") { confirmReupload = true }
                 .disabled(!canVerify)
-                .confirmationDialog("Upload the selected albums again?", isPresented: $confirmReupload,
+                .confirmationDialog("要重新上传所选相册吗？", isPresented: $confirmReupload,
                                     titleVisibility: .visible) {
                     Button("Re-upload") { runReupload() }
-                    Button("Cancel", role: .cancel) {}
+                    Button("取消", role: .cancel) {}
                 } message: {
-                    Text("Every photo and video in the selected albums is uploaded again, including ones already in Google Photos. This takes as long and uses as much data as the first backup.")
+                    Text("所选相册中的每张照片和每个视频都会重新上传，包括已存在于 Google Photos 中的。这所需的时间和流量与首次备份相同。")
                 }
             if let verifyMessage {
                 Text(verifyMessage)
@@ -213,15 +213,15 @@ struct SettingsView: View {
         } header: {
             Text("Re-check")
         } footer: {
-            Text("Re-check compares your selected albums against Google Photos again. Items still in the cloud finish quickly; anything deleted there is queued for upload again.\n\nRe-upload sends every item again using your current Storage Saver and storage quota settings. Google Photos may keep the copy it already has.")
+            Text("重新检查会将所选相册与 Google Photos 再次对照。仍在云端中的项目会很快完成；已在云端删除的任何内容都会重新加入上传队列。\n\n重新上传会使用你当前的存储空间节省程序和存储配额设置，再次发送每个项目。Google Photos 可能会保留它已有的副本。")
         }
     }
 
     private var keepAliveSection: some View {
         Section {
-            Toggle("Keep Running in Background", isOn: $preferences.keepAliveEnabled)
+            Toggle("在后台保持运行", isOn: $preferences.keepAliveEnabled)
             if preferences.keepAliveEnabled {
-                Picker("Method", selection: $preferences.keepAliveMode) {
+                Picker("方法", selection: $preferences.keepAliveMode) {
                     ForEach(KeepAliveMode.allCases) { mode in Text(mode.title).tag(mode) }
                 }
                 Text(preferences.keepAliveMode.detail)
@@ -229,11 +229,11 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Toggle("Wake on Location Change", isOn: $preferences.significantLocationWake)
+            Toggle("位置变化时唤醒", isOn: $preferences.significantLocationWake)
         } header: {
-            Text("Background")
+            Text("后台")
         } footer: {
-            Text("iOS normally pauses the app seconds after you leave it, and backs up only when it grants a background window. With Keep Running in Background on, the backup keeps going after you switch apps or lock the phone, two uploads at a time, until everything is backed up — then the app sleeps again. It uses more battery; leaving the phone charging works best. Start a backup with the app open; swiping the app away from the app switcher stops it. Each run stops itself after 12 hours.\n\nWake on Location Change (requires Always location permission) lets iOS wake the app when you travel or arrive home so new photos are discovered and handed off without opening the app. Coordinates are ignored.\n\nWith Keep Running in Background off, the screen stays on while a backup runs with the app open, since locking the phone would pause it.")
+            Text("iOS 通常会在你离开应用几秒后将其暂停，仅在它授予后台窗口时才进行备份。开启“在后台保持运行”后，即使切换应用或锁定手机，备份也会继续进行，每次同时上传两个，直到全部备份完成 — 然后应用会再次休眠。它会消耗更多电量；让手机保持充电状态效果最佳。在应用打开时开始备份；从应用切换器中上滑关闭应用会停止备份。每次运行会在 12 小时后自行停止。\n\n位置变化时唤醒（需要“始终”位置权限）可让 iOS 在你出行或到家时唤醒应用，以便无需打开应用即可发现新照片并将其移交处理。坐标会被忽略。\n\n关闭“在后台保持运行”时，当备份在应用打开状态下运行时，屏幕会保持常亮，因为锁定手机会暂停备份。")
         }
     }
 
@@ -241,9 +241,9 @@ struct SettingsView: View {
         Section {
             ShortcutsSettingsRows()
         } header: {
-            Text("Shortcuts")
+            Text("快捷指令")
         } footer: {
-            Text("In the Shortcuts app, create a personal automation — when the iPhone connects to power, at a time of day, or when it joins your home Wi-Fi — set it to run immediately, and add Back Up Photos. Each run has about 30 seconds: it finds new photos in the selected albums and hands them to iOS to upload in the background. It runs even with Automatic Backup off, and still follows Use Connection and Pause. Photos stored only in iCloud wait until the app is open.")
+            Text("在“快捷指令”应用中创建一个个人自动化 — 当 iPhone 连接电源时、在一天中的某个时间，或当它加入家中的 Wi-Fi 时 — 将其设置为立即运行，并添加“备份照片”。每次运行约有 30 秒：它会在所选相册中查找新照片，并将其交给 iOS 在后台上传。即使自动备份已关闭，它也会运行，并且仍遵循“使用的连接”和“暂停”设置。仅存储在 iCloud 中的照片要等到应用打开后才会处理。")
         }
     }
 
@@ -274,41 +274,41 @@ struct SettingsView: View {
     }
 
     private var supportSection: some View {
-        Section("Support") {
-            NavigationLink("Create Diagnostic Report") { DiagnosticReportView() }
-            NavigationLink("Storage") { StorageUsageView() }
-            NavigationLink("Diagnostics") { DiagnosticsView() }
-            Button("Run Onboarding Again") {
+        Section("支持") {
+            NavigationLink("创建诊断报告") { DiagnosticReportView() }
+            NavigationLink("存储空间") { StorageUsageView() }
+            NavigationLink("诊断") { DiagnosticsView() }
+            Button("再次运行新手引导") {
                 preferences.resetOnboarding()
             }
         }
     }
 
     private var aboutSection: some View {
-        Section("About") {
-            LabeledRow("App", value: "Photos Backup")
-            LabeledRow("Version", value: appVersion)
+        Section("关于") {
+            LabeledRow("应用", value: "Photos Backup")
+            LabeledRow("版本", value: appVersion)
             LabeledRow("iOS", value: UIDevice.current.systemVersion)
-            LabeledRow("Core technology") {
-                Link("GPMC by xob0t", destination: gpmcURL)
+            LabeledRow("核心技术") {
+                Link("GPMC，作者：xob0t", destination: gpmcURL)
             }
         }
     }
 
     private var accountTitle: String {
         switch account.status {
-        case .loading: return "Checking account…"
-        case .disconnected: return "Not connected"
+        case .loading: return "正在检查账户…"
+        case .disconnected: return "未连接"
         case .connected(let email, _): return email
-        case .rejected(let email, _): return email.isEmpty ? "Sign in again" : email
+        case .rejected(let email, _): return email.isEmpty ? "重新登录" : email
         }
     }
 
     private var accountSubtitle: String {
         switch account.status {
-        case .loading: return "Looking for a saved credential"
-        case .disconnected: return "Connect to start backing up"
-        case .connected(_, let since): return "Connected · \(since.formatted(date: .abbreviated, time: .omitted))"
+        case .loading: return "正在查找已保存的凭据"
+        case .disconnected: return "连接后开始备份"
+        case .connected(_, let since): return "已连接 · \(since.formatted(date: .abbreviated, time: .omitted))"
         case .rejected(_, let reason): return reason
         }
     }
@@ -328,17 +328,17 @@ private struct ShortcutsSettingsRows: View {
     var body: some View {
         Group {
             if #available(iOS 16.0, *) {
-                Label("Back Up Photos action", systemImage: "square.stack.3d.up.fill")
-                Link("Open Shortcuts", destination: URL(string: "shortcuts://")!)
+                Label("“备份照片”操作", systemImage: "square.stack.3d.up.fill")
+                Link("打开“快捷指令”", destination: URL(string: "shortcuts://")!)
                 if let lastRun {
                     AutomaticRunRow(run: lastRun)
                 } else {
-                    Text("The action has not run yet.")
+                    Text("该操作尚未运行。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             } else {
-                Label("Requires iOS 16 or later", systemImage: "info.circle")
+                Label("需要 iOS 16 或更高版本", systemImage: "info.circle")
                     .foregroundStyle(.secondary)
             }
         }

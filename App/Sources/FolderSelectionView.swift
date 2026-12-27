@@ -29,19 +29,19 @@ struct FolderSelectionView: View {
                 } else if !albums.canRead {
                     deniedState
                 } else if albums.isLoading {
-                    ProgressView("Loading albums…")
+                    ProgressView("正在载入相册…")
                 } else if albums.albums.isEmpty {
-                    EmptyState(symbol: "rectangle.stack", title: "No albums found", message: "Albums from your Photos library will appear here.")
+                    EmptyState(symbol: "rectangle.stack", title: "未找到相册", message: "你照片图库中的相册会显示在这里。")
                 } else {
                     albumList
                 }
             }
             .background(BackupTheme.background)
-            .navigationTitle("Albums")
-            .searchable(text: $searchText, prompt: "Search albums")
+            .navigationTitle("相册")
+            .searchable(text: $searchText, prompt: "搜索相册")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Text("\(preferences.selectedAlbumIDs.count) selected")
+                    Text("已选择 \(preferences.selectedAlbumIDs.count) 个")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
@@ -72,7 +72,7 @@ struct FolderSelectionView: View {
                 HStack(spacing: 10) {
                     Image(systemName: preferences.automaticBackup ? "arrow.triangle.2.circlepath.circle.fill" : "pause.circle.fill")
                         .foregroundStyle(preferences.automaticBackup ? .green : .orange)
-                    Text(preferences.automaticBackup ? "Selected albums back up automatically" : "Automatic backup is paused")
+                    Text(preferences.automaticBackup ? "所选相册会自动备份" : "自动备份已暂停")
                         .font(.subheadline.weight(.medium))
                     Spacer()
                 }
@@ -94,19 +94,19 @@ struct FolderSelectionView: View {
     }
 
     /// Under limited access every PhotoKit fetch is scoped to the assets the
-    /// user hand-picked, so "All Photos" can read as a few dozen items with no
+    /// user hand-picked, so "所有照片" can read as a few dozen items with no
     /// explanation. Say so, and offer the way to change it.
     private var limitedAccessBanner: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "photo.badge.checkmark").foregroundStyle(.orange)
-                Text("Limited photo access").font(.subheadline.weight(.semibold))
+                Text("照片访问受限").font(.subheadline.weight(.semibold))
                 Spacer()
             }
-            Text("Only the photos you picked are visible to Photos Backup, so these counts do not cover your whole library.")
+            Text("Photos Backup 只能看到你挑选的照片，因此这些数量并不涵盖你的整个图库。")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Change in Settings") {
+            Button("在“设置”中更改") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             .font(.footnote.weight(.semibold))
@@ -120,8 +120,8 @@ struct FolderSelectionView: View {
     private var permissionState: some View {
         VStack(spacing: 18) {
             Spacer()
-            EmptyState(symbol: "photo.on.rectangle.angled", title: "See your albums", message: "Allow photo access to choose which albums Photos Backup should protect.")
-            Button("Allow Photo Access") { Task { await albums.requestAccess() } }
+            EmptyState(symbol: "photo.on.rectangle.angled", title: "查看你的相册", message: "允许访问照片，以便选择 Photos Backup 要备份的相册。")
+            Button("允许访问照片") { Task { await albums.requestAccess() } }
                 .buttonStyle(PrimaryButtonStyle()).padding(.horizontal, 24)
             Spacer()
         }
@@ -130,8 +130,8 @@ struct FolderSelectionView: View {
     private var deniedState: some View {
         VStack(spacing: 18) {
             Spacer()
-            EmptyState(symbol: "photo.badge.exclamationmark", title: "Photo access is off", message: "Allow access in Settings to choose albums and back up photos.")
-            Button("Open Settings") {
+            EmptyState(symbol: "photo.badge.exclamationmark", title: "照片访问已关闭", message: "请在“设置”中允许访问，以便选择相册并备份照片。")
+            Button("打开“设置”") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             .buttonStyle(PrimaryButtonStyle()).padding(.horizontal, 24)

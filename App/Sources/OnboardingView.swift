@@ -68,7 +68,7 @@ struct OnboardingView: View {
                         .font(.body.weight(.semibold))
                         .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("Back")
+                .accessibilityLabel("返回")
             } else {
                 Color.clear.frame(width: 44, height: 44)
             }
@@ -97,11 +97,11 @@ struct OnboardingView: View {
                 }
             ),
             eyebrow: "PHOTOS BACKUP",
-            title: "Your memories, safely backed up",
-            message: "Choose the albums that matter. Photos Backup keeps them protected in your Google Photos library.",
-            primaryTitle: "Get Started",
+            title: "你的珍贵回忆，安全备份",
+            message: "选择你重视的相册。Photos Backup 会将它们安全备份到你的 Google Photos 图库中。",
+            primaryTitle: "开始使用",
             primaryAction: next,
-            credit: "Built with GPMC by xob0t"
+            credit: "由 xob0t 基于 GPMC 构建"
         )
     }
 
@@ -115,9 +115,9 @@ struct OnboardingView: View {
                         .foregroundStyle(.pink, .purple)
                 }
             ),
-            eyebrow: "YOUR LIBRARY",
-            title: "Choose what to protect",
-            message: "Allow photo access so you can pick albums and back up individual photos. Your library stays private on this device.",
+            eyebrow: "你的图库",
+            title: "选择要备份的内容",
+            message: "允许访问照片，以便选择相册并备份单张照片。你的图库只会保留在这台设备上，保持私密。",
             primaryTitle: permissionButtonTitle,
             primaryAction: {
                 Task {
@@ -131,7 +131,7 @@ struct OnboardingView: View {
                     }
                 }
             },
-            secondaryTitle: albums.authorization == .denied || albums.authorization == .restricted ? "Continue without access" : nil,
+            secondaryTitle: albums.authorization == .denied || albums.authorization == .restricted ? "暂不授权，继续" : nil,
             secondaryAction: next
         )
     }
@@ -146,10 +146,10 @@ struct OnboardingView: View {
                         .foregroundStyle(BackupTheme.blue)
                 }
             ),
-            eyebrow: "CONNECT YOUR ACCOUNT",
-            title: "Sign in with Google",
-            message: "Connect your Google account to back up to Google Photos. Sign-in opens in a secure in-app window — sign in, then tap I agree.",
-            primaryTitle: "Connect Google Account",
+            eyebrow: "连接你的账号",
+            title: "使用 Google 登录",
+            message: "连接你的 Google 账号，即可备份到 Google Photos。登录会在应用内的安全窗口中打开——登录后，轻点“I agree”（我同意）。",
+            primaryTitle: "连接 Google 账号",
             primaryAction: { showingConnect = true }
         )
     }
@@ -175,12 +175,12 @@ struct OnboardingView: View {
                     Text(connectionMessage).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center).lineSpacing(3).padding(.top, 12)
                     Spacer(minLength: 28)
                     if !connectionVerified {
-                        Button(probe.running ? "Verifying…" : (connectionFailed ? "Try Again" : "Check Again")) {
+                        Button(probe.running ? "Verifying…" : (connectionFailed ? "重试" : "重新检查")) {
                             if connectionFailed { showingConnect = true } else { verifyConnection() }
                         }
                         .buttonStyle(PrimaryButtonStyle()).disabled(probe.running)
                         if !probe.running {
-                            Button("Connect a Different Account") { showingConnect = true }
+                            Button("连接其他账号") { showingConnect = true }
                                 .font(.headline)
                                 .frame(minHeight: 44)
                                 .padding(.top, 8)
@@ -199,9 +199,9 @@ struct OnboardingView: View {
     private var chooseFolders: some View {
         VStack(spacing: 0) {
             VStack(spacing: 7) {
-                Text("CHOOSE ALBUMS").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(BackupTheme.blue)
-                Text("What should we back up?").font(.largeTitle.bold()).multilineTextAlignment(.center)
-                Text("You can change this anytime in Albums.")
+                Text("选择相册").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(BackupTheme.blue)
+                Text("要备份哪些内容？").font(.largeTitle.bold()).multilineTextAlignment(.center)
+                Text("你可以随时在“相册”中更改此设置。")
                     .font(.body).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 24)
@@ -220,15 +220,15 @@ struct OnboardingView: View {
                         .padding(20)
                     }
                 } else {
-                    EmptyState(symbol: "photo.badge.exclamationmark", title: "Photo access is off", message: "You can choose albums later after allowing photo access in Settings.")
+                    EmptyState(symbol: "photo.badge.exclamationmark", title: "照片访问已关闭", message: "你可以先在“设置”中允许访问照片，之后再选择相册。")
                     Spacer()
                 }
             }
 
             VStack(spacing: 10) {
-                Button(preferences.selectedAlbumIDs.isEmpty ? "Choose Later" : "Continue") { next() }
+                Button(preferences.selectedAlbumIDs.isEmpty ? "稍后选择" : "继续") { next() }
                     .buttonStyle(PrimaryButtonStyle())
-                Text("\(preferences.selectedAlbumIDs.count) selected")
+                Text("已选择 \(preferences.selectedAlbumIDs.count) 个")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(20)
@@ -241,9 +241,9 @@ struct OnboardingView: View {
                 VStack(spacing: 0) {
                     Spacer(minLength: 30)
                     FeatureIcon(symbol: "wifi", size: 76)
-                    Text("When should we back up?")
+                    Text("什么时候备份？")
                         .font(.largeTitle.bold()).multilineTextAlignment(.center).padding(.top, 24)
-                    Text("Choose how Photos Backup uses your connection.")
+                    Text("选择 Photos Backup 使用网络连接的方式。")
                         .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.top, 10)
 
                     VStack(spacing: 12) {
@@ -267,11 +267,11 @@ struct OnboardingView: View {
                     }
                     .padding(.top, 28)
 
-                    Toggle("Back up selected albums automatically", isOn: $preferences.automaticBackup)
+                    Toggle("自动备份所选相册", isOn: $preferences.automaticBackup)
                         .font(.subheadline.weight(.medium))
                         .padding(.top, 22)
                     Spacer(minLength: 28)
-                    Button("Continue") { next() }.buttonStyle(PrimaryButtonStyle())
+                    Button("继续") { next() }.buttonStyle(PrimaryButtonStyle())
                 }
                 .padding(24)
                 .frame(minHeight: geometry.size.height)
@@ -290,10 +290,10 @@ struct OnboardingView: View {
                         .foregroundStyle(.green)
                 }
             ),
-            eyebrow: "ALL SET",
-            title: "Your backup is ready",
+            eyebrow: "一切就绪",
+            title: "备份已准备就绪",
             message: completionMessage,
-            primaryTitle: "Go to Photos Backup",
+            primaryTitle: "进入 Photos Backup",
             primaryAction: finish
         )
     }
@@ -332,7 +332,7 @@ struct OnboardingView: View {
                             .foregroundStyle(.secondary)
                             .frame(minHeight: 44)
                             .padding(.top, 4)
-                            .accessibilityHint("Opens the GPMC project on GitHub")
+                            .accessibilityHint("在 GitHub 上打开 GPMC 项目")
                     }
                 }
                 .padding(.horizontal, 24)
@@ -345,17 +345,17 @@ struct OnboardingView: View {
 
     private var permissionButtonTitle: String {
         switch albums.authorization {
-        case .authorized, .limited: return "Continue"
-        case .denied, .restricted: return "Open Settings"
-        default: return "Allow Photo Access"
+        case .authorized, .limited: return "继续"
+        case .denied, .restricted: return "打开“设置”"
+        default: return "允许访问照片"
         }
     }
 
     private var completionMessage: String {
         let count = preferences.selectedAlbumIDs.count
         return count == 0
-            ? "Your account is connected. You can choose albums from the Albums tab."
-            : "Your account is connected, and we’ll keep \(count) selected \(count == 1 ? "album" : "albums") protected."
+            ? "账号已连接。你可以在“相册”标签页中选择相册。"
+            : "账号已连接，我们会将你选中的 \(count) 个相册持续备份。"
     }
 
     private func next() { withAnimation { step = min(pageCount - 1, step + 1) } }
@@ -385,25 +385,25 @@ struct OnboardingView: View {
     }
 
     private var connectionEyebrow: String {
-        if connectionVerified { return "CONNECTION VERIFIED" }
-        if connectionFailed { return "COULDN’T CONNECT" }
-        return probe.running ? "VERIFYING ACCOUNT" : "WAITING TO CONNECT"
+        if connectionVerified { return "连接已验证" }
+        if connectionFailed { return "无法连接" }
+        return probe.running ? "正在验证账号" : "等待连接"
     }
 
     private var connectionTitle: String {
-        if connectionVerified { return "You’re connected" }
-        if connectionFailed { return "Let’s try that again" }
-        return probe.running ? "Checking your account…" : "Finish connecting"
+        if connectionVerified { return "已连接" }
+        if connectionFailed { return "再试一次吧" }
+        return probe.running ? "正在检查你的账号…" : "完成连接"
     }
 
     private var connectionMessage: String {
-        if connectionVerified { return "Photos Backup verified your Google Photos account. You’re ready to continue." }
+        if connectionVerified { return "Photos Backup 已验证你的 Google Photos 账号。现在可以继续了。" }
         if connectionFailed {
-            return "We received the sign-in, but couldn’t verify it. Tap Try Again, sign in, and tap I agree."
+            return "我们已收到登录信息，但无法完成验证。请轻点“重试”，重新登录并轻点“I agree”（我同意）。"
         }
         return probe.running
-            ? "We securely captured your sign-in and are verifying your Google Photos access."
-            : "Sign in and tap I agree in the connect window. We’ll verify everything before continuing."
+            ? "我们已安全获取你的登录信息，正在验证你的 Google Photos 访问权限。"
+            : "在连接窗口中登录并轻点“I agree”（我同意）。继续之前，我们会完成全部验证。"
     }
 
     private func logState(_ id: String) -> ProbeStep.State? {
@@ -452,9 +452,9 @@ struct AlbumSelectionRow: View {
 
     private var detail: String {
         let total = eligibleCount ?? album.count
-        guard let backedUpCount else { return "\(total.formatted()) items" }
-        if total == 0 { return "0 matching items" }
-        if backedUpCount >= total { return "All \(total.formatted()) backed up" }
-        return "\(backedUpCount.formatted()) of \(total.formatted()) backed up"
+        guard let backedUpCount else { return "\(total.formatted()) 个项目" }
+        if total == 0 { return "0 个匹配项目" }
+        if backedUpCount >= total { return "全部 \(total.formatted()) 项均已备份" }
+        return "已备份 \(total.formatted()) 项中的 \(backedUpCount.formatted()) 项"
     }
 }

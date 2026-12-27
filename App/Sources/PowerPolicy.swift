@@ -33,7 +33,7 @@ struct PowerPolicyDecision: Equatable, Sendable {
     static let allowed = PowerPolicyDecision(allowsUploads: true, pauseReason: nil)
 }
 
-/// Pure policy for "Only While Charging" and "Minimum Battery" (issue #14).
+/// Pure policy for "仅在充电时" and "最低电量" (issue #14).
 enum PowerPolicy {
     /// Choices shown in Settings (`0` means no minimum battery threshold).
     static let minimumBatteryChoices = [0, 20, 30, 50, 80]
@@ -46,14 +46,14 @@ enum PowerPolicy {
         if onlyWhileCharging, !status.isCharging {
             return PowerPolicyDecision(
                 allowsUploads: false,
-                pauseReason: "Waiting for charger"
+                pauseReason: "等待充电"
             )
         }
         if minimumBatteryPercent > 0, !status.isCharging,
            let percent = status.batteryPercent, percent < minimumBatteryPercent {
             return PowerPolicyDecision(
                 allowsUploads: false,
-                pauseReason: "Waiting for battery to reach \(minimumBatteryPercent)%"
+                pauseReason: "等待电量达到 \(minimumBatteryPercent)%"
             )
         }
         return .allowed
